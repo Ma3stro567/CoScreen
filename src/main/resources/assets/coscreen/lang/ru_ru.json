@@ -1,0 +1,14 @@
+{
+  "key.categories.coscreen": "CoScreen",
+  "key.coscreen.menu": "Мини-меню",
+  "key.coscreen.control": "Управлять экраном",
+  "key.coscreen.browser": "Открыть браузер",
+  "key.coscreen.move": "Двигать экран",
+  "key.coscreen.bigger": "Увеличить экран",
+  "key.coscreen.smaller": "Уменьшить экран",
+  "key.coscreen.playpause": "Пауза / плей",
+  "key.coscreen.remove": "Убрать экран",
+  "key.coscreen.volup": "Громче",
+  "key.coscreen.voldown": "Тише",
+  "key.coscreen.mute": "Выключить звук"
+}

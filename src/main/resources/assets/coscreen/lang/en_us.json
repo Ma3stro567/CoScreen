@@ -1,0 +1,14 @@
+{
+  "key.categories.coscreen": "CoScreen",
+  "key.coscreen.menu": "Mini menu",
+  "key.coscreen.control": "Control screen",
+  "key.coscreen.browser": "Open browser",
+  "key.coscreen.move": "Move screen",
+  "key.coscreen.bigger": "Grow screen",
+  "key.coscreen.smaller": "Shrink screen",
+  "key.coscreen.playpause": "Play / pause",
+  "key.coscreen.remove": "Remove screen",
+  "key.coscreen.volup": "Volume up",
+  "key.coscreen.voldown": "Volume down",
+  "key.coscreen.mute": "Mute"
+}

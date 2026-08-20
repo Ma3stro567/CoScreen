@@ -1,0 +1,65 @@
+plugins {
+    id 'fabric-loom' version '1.9.2'
+    id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    // MCEF — the embedded Chromium library/mod
+    maven {
+        name = 'CinemaMod'
+        url = uri('https://mcef-download.cinemamod.com/repositories/releases')
+    }
+    maven {
+        name = 'CinemaMod Snapshots'
+        url = uri('https://mcef-download.cinemamod.com/repositories/snapshots')
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+    // MCEF is a separate mod the player installs; we only compile against it.
+    modCompileOnly "com.cinemamod:mcef:${project.mcef_version}"
+    modRuntimeOnly "com.cinemamod:mcef-fabric:${project.mcef_version}"
+}
+
+processResources {
+    inputs.property 'version', project.version
+    inputs.property 'minecraft_version', project.minecraft_version
+    inputs.property 'loader_version', project.loader_version
+    inputs.property 'mcef_version', project.mcef_version
+
+    filesMatching('fabric.mod.json') {
+        expand version: project.version,
+                minecraft_version: project.minecraft_version,
+                loader_version: project.loader_version,
+                mcef_version: project.mcef_version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = 'UTF-8'
+    it.options.release = 21
+}
+
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+jar {
+    from('LICENSE') {
+        rename { "${it}_${project.base.archivesName.get()}" }
+    }
+}
