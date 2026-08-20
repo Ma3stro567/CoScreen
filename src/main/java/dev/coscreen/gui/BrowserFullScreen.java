@@ -39,10 +39,30 @@ public final class BrowserFullScreen extends Screen {
     protected void init() {
         super.init();
         screen.browser.ensureCreated();
-        screen.browser.resize(width, height);
+        fitToWindow();
         if (screen.browser.raw() != null) {
             screen.browser.raw().setFocus(true);
         }
+    }
+
+    /**
+     * Sizes the off-screen surface to the window's real pixels.
+     *
+     * <p>{@code width}/{@code height} on a Screen are GUI-scaled, so at GUI
+     * scale 3 they are a third of the window. Handing those to the browser makes
+     * it lay the page out for a tiny viewport, which then gets stretched over
+     * the whole window — the page comes out looking zoomed in. The framebuffer
+     * size is the honest number.
+     */
+    private void fitToWindow() {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        screen.browser.resize(mc.getWindow().getFramebufferWidth(),
+                mc.getWindow().getFramebufferHeight());
+    }
+
+    /** GUI-scaled coordinate to a real pixel, for the browser's mouse input. */
+    private static int px(double scaled) {
+        return (int) Math.round(scaled * MinecraftClient.getInstance().getWindow().getScaleFactor());
     }
 
     private MCEFBrowser browser() {
@@ -92,7 +112,7 @@ public final class BrowserFullScreen extends Screen {
     @Override
     public void resize(MinecraftClient mc, int w, int h) {
         super.resize(mc, w, h);
-        screen.browser.resize(w, h);
+        fitToWindow();
     }
 
     // ----------------------------------------------------------------- input //
@@ -100,7 +120,7 @@ public final class BrowserFullScreen extends Screen {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (browser() != null) {
-            browser().sendMousePress((int) mouseX, (int) mouseY, button);
+            browser().sendMousePress(px(mouseX), px(mouseY), button);
             browser().setFocus(true);
             return true;
         }
@@ -110,7 +130,7 @@ public final class BrowserFullScreen extends Screen {
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
         if (browser() != null) {
-            browser().sendMouseRelease((int) mouseX, (int) mouseY, button);
+            browser().sendMouseRelease(px(mouseX), px(mouseY), button);
             return true;
         }
         return super.mouseReleased(mouseX, mouseY, button);
@@ -119,7 +139,7 @@ public final class BrowserFullScreen extends Screen {
     @Override
     public void mouseMoved(double mouseX, double mouseY) {
         if (browser() != null) {
-            browser().sendMouseMove((int) mouseX, (int) mouseY);
+            browser().sendMouseMove(px(mouseX), px(mouseY));
         }
         super.mouseMoved(mouseX, mouseY);
     }
@@ -127,7 +147,7 @@ public final class BrowserFullScreen extends Screen {
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dx, double dy) {
         if (browser() != null) {
-            browser().sendMouseMove((int) mouseX, (int) mouseY);
+            browser().sendMouseMove(px(mouseX), px(mouseY));
             return true;
         }
         return super.mouseDragged(mouseX, mouseY, button, dx, dy);
@@ -136,7 +156,7 @@ public final class BrowserFullScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
         if (browser() != null) {
-            browser().sendMouseWheel((int) mouseX, (int) mouseY, vertical, 0);
+            browser().sendMouseWheel(px(mouseX), px(mouseY), vertical, 0);
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, horizontal, vertical);
